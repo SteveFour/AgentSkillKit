@@ -109,7 +109,30 @@ description: >-
 
 ---
 
-## 5. Pre-Ship Checklist for New or Updated Skills
+## 5. README Catalog & Quota Rating Standard
+
+Every skill in `skills/<skill-name>/SKILL.md` MUST be listed alphabetically in [README.md](../README.md) with:
+* Relative link to `SKILL.md`
+* **Quota (Warm / Fresh)** and **Quota (Cold)** estimates (using the 5-tier scale below), with **bold** on the more probable invocation state
+* Natural-language trigger summary and concise purpose
+
+### 5-Tier API-Equivalent Quota Scale
+Rate skills by **API-equivalent cost** based on four structural drivers: **prompt-cache state** (warm/fresh vs. cold thread idle >5–15 min), **agentic turn count**, **read/output volume**, and **subagent/retry loop multiplication**.
+
+| Tier | Criteria |
+| :--- | :--- |
+| **`Minimal`** | 1–2 turns on a warm or fresh short thread; negligible file reads and short output. |
+| **`Low`** | 1–5 turns: warm single-artifact output, cold 1–2 turn summary, or fresh-thread lightweight manifest/config scan. |
+| **`Medium`** | 3–8 turns: inspects real diffs or multiple source/config files, often on an existing (frequently cold) thread. |
+| **`High`** | 8–20+ turns: deep multi-surface inspection with checklist reasoning, or multi-phase execution with installs, builds, and retry loops. |
+| **`XHigh`** | Spawns a cold-start subagent (duplicating reads into a fresh context) with multi-round feedback loops, or runs a `High` workflow cold on a long existing thread. |
+
+* **Bolding rule:** Bold **Warm / Fresh** for skills typically run in a new thread (`how-to-run`, `auto-setup`, `safety-audit`) or mid-/end-session (`handoff`, `second-opinion`); bold **Cold** for return-to-thread skills (`recap`, `resync`).
+* **Subagent note:** Subagents always start with a cold cache regardless of parent warmth—account for both the subagent's reads/turns and parent back-and-forth rounds.
+
+---
+
+## 6. Pre-Ship Checklist for New or Updated Skills
 
 Before finalizing any skill in `skills/<name>/SKILL.md`:
 
@@ -119,3 +142,4 @@ Before finalizing any skill in `skills/<name>/SKILL.md`:
 - [ ] Body is lean (ideally < 200 lines), imperative, and free of generic filler.
 - [ ] Edge cases are covered (non-Git workspace, huge diffs, missing context, secrets/PII, stopping caps).
 - [ ] Mentally test 3 **positive prompts** (natural phrasing + mid-sentence phrasing + explicit name) and 3 **negative prompts** (routine coding/summaries that must NOT trigger it).
+- [ ] Added or updated the skill's entry in [README.md](../README.md) (alphabetical order) with **Warm / Fresh** and **Cold** quota tiers (bolding the more probable use case).
