@@ -3,18 +3,18 @@ name: second-opinion
 description: >-
   Use ONLY when the user explicitly asks for a second opinion, fresh-context
   review, adversarial sanity check, or invokes "second-opinion". Spins up an
-  isolated read-only subagent to strictly critique a plan, diff, or decision
-  until both instances converge or escalate to the user. Do NOT trigger
-  automatically during routine edits or simple Q&A.
+  isolated read-only subagent to strictly critique a plan, diff, document, or
+  decision until both instances converge or escalate to the user. Do NOT
+  trigger automatically during routine edits or simple Q&A.
 ---
 
 # Second Opinion
 
-Eliminate confirmation and sunk-cost bias by spinning up an isolated, fresh-context reviewer to rigorously stress-test a solution, plan, or code change until both instances converge—or escalate cleanly to the user as tiebreaker.
+Eliminate confirmation and sunk-cost bias by spinning up an isolated, fresh-context reviewer to rigorously stress-test a solution, plan, document, or code change until both instances converge—or escalate cleanly to the user as tiebreaker.
 
 ## Configuration Defaults & User Overrides
 
-* **Reviewer type:** `research` subagent (strictly **read-only**—can read workspace files to verify claims against real code, cannot edit files). Only switch to `self` if the user explicitly asks the reviewer to execute tests/commands, and explicitly forbid file edits.
+* **Reviewer type:** `research` subagent (strictly **read-only** sandbox—can read workspace files and run read-only inspection commands to verify claims against ground truth, cannot edit files). Only switch to `self` if the user explicitly asks the reviewer to run builds/tests or commands needing write/network access, and explicitly forbid file edits.
 * **Model:** Default to `inherit` (fresh context with the current model). If the user explicitly requests a different model (e.g., `pro`, `flash`, `flash_lite`, or a specific model name), pass that model to `invoke_subagent`.
 * **Round cap:** Default **max 3 critique rounds**. If the user specifies a different cap (e.g., *"1 quick round"*, *"up to 5 rounds"*), honor their override.
 
@@ -30,19 +30,20 @@ Eliminate confirmation and sunk-cost bias by spinning up an isolated, fresh-cont
 ### 1. Prepare a Neutral Review Brief
 Gather only what a fresh reviewer needs:
 * **Problem & constraints:** What is being solved, hard requirements, non-goals.
-* **Subject under review:** The concrete plan, architecture, decision, or exact file paths / git diff to inspect.
+* **Subject under review:** The concrete plan, architecture, decision, document, or exact file paths / git diff to inspect.
+* **Accessible paths:** Prefer workspace-resident paths (or inline short excerpts) over files inside the parent conversation's `brain/` directory—a subagent's `read_file` may read them, but its shell sandbox cannot access another conversation's `brain/` mount.
 * **No self-justifying sales pitch:** Keep framing strictly factual.
 
 ### 2. Launch the Fresh-Context Reviewer (Round 1)
 Call `invoke_subagent` with:
-* `TypeName`: `"research"` (unless user explicitly requested command execution)
+* `TypeName`: `"research"` (unless user explicitly requested builds/tests or write/network commands)
 * `Model`: `"inherit"` (or the user-specified model)
 * `Role`: `"Adversarial Second-Opinion Reviewer"`
 * `Prompt`: Include the neutral brief plus this exact review contract:
-  1. Independently inspect the referenced workspace files/diffs to verify assumptions against actual code.
-  2. Act strictly as an adversarial reviewer: look for correctness bugs, flawed assumptions, missing edge cases, hidden coupling, security/data risks, scope creep, and clearly simpler alternatives.
+  1. Independently inspect the referenced workspace files/diffs to verify assumptions against actual code/sources.
+  2. Act strictly as an adversarial reviewer: look for correctness bugs, flawed assumptions, missing edge cases, hidden coupling, security/data risks, scope creep, clearly simpler alternatives, and factual, citation, or cross-document inconsistencies when reviewing docs/specs.
   3. Classify every finding strictly as:
-     * **`Blocker`**: Correctness bug, broken contract, data/security risk, or fatal design flaw.
+     * **`Blocker`**: Correctness/factual error, broken contract, data/security risk, or fatal design flaw.
      * **`Major`**: Significant edge case, maintainability trap, missing requirement, or clearly better/simpler architecture.
      * **`Nit`**: Minor naming/style preference (informational only).
   4. Cite concrete file paths/lines or requirement gaps for each `Blocker`/`Major`.
@@ -55,7 +56,7 @@ When the reviewer responds:
 * **If `APPROVED` (or zero `Blocker`/`Major` findings):** Convergence reached—proceed to **Step 4 (Converged)**.
 * **If `CHANGES_REQUESTED` and rounds remaining:**
   1. Critically verify each `Blocker`/`Major` finding against the codebase and user requirements.
-  2. Accept valid findings and update the solution/plan; for disagreements, prepare concise, evidence-backed counterpoints.
+  2. Accept valid findings and update the proposal/plan; for disagreements, prepare concise, evidence-backed counterpoints. **Mutation boundary:** If the user asked for a read-only review/audit of existing files, converge on an agreed fix list first and do **not** edit workspace files until the user confirms; only apply edits on disk before re-verification when the user explicitly asked to review and fix (or when refining a draft you are actively authoring).
   3. Send the updated proposal and point-by-point response to the **same reviewer** using `send_message` (using its `conversationId`), asking it to re-verify only the unresolved `Blocker`/`Major` items and return `APPROVED` or `CHANGES_REQUESTED`.
   4. Repeat until `APPROVED` or the round cap is reached.
 * **If still `CHANGES_REQUESTED` at the round cap:** Proceed to **Step 4 (Escalation)**.
