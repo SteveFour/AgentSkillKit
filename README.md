@@ -9,6 +9,8 @@ A portable set of Agent Skills for everyday engineering workflows—built on the
 > **Quota columns** estimate API-equivalent model cost for running the skill end-to-end. **Bold** marks the more probable invocation state for that skill. See [Quota Usage Standard](#quota-usage-standard) below.
 >
 > **Invocation:** All skills trigger via **natural language** across harnesses (using guarded explicit-intent descriptions to prevent accidental mid-task triggers), or explicitly by handle where supported (`/<skill-name>` in Claude Code/Cursor, `$<skill-name>` in Codex CLI, or naming the skill directly).
+>
+> **Non-English prompts:** Modern models match clear natural-language requests across languages; for idiomatic skills like `handoff`, `resync`, or `second-opinion`, include the English skill name in your prompt (or use `/<skill-name>` / `$<skill-name>`) for reliable activation.
 
 | Skill | Quota (Warm/Fresh) | Quota (Cold) | Trigger (natural language) | Purpose |
 | :--- | :---: | :---: | :--- | :--- |

@@ -9,6 +9,8 @@ Bộ Agent Skills gọn nhẹ, dễ dùng lại cho các quy trình làm việc 
 > **Các cột Quota** ước tính chi phí tương đương API cho toàn bộ lượt chạy của skill. Phần **in đậm** đánh dấu trạng thái gọi phổ biến hơn của skill đó. Xem chi tiết tại [Tiêu chuẩn mức sử dụng Quota](#quota-usage-standard) bên dưới.
 >
 > **Cách gọi:** Mọi skill đều kích hoạt bằng **ngôn ngữ tự nhiên** trên các harness (nhờ mô tả có điều kiện kích hoạt rõ ràng, tránh tự chạy nhầm giữa phiên làm việc), hoặc gọi trực tiếp theo cú pháp nếu harness hỗ trợ (`/<tên-skill>` trên Claude Code/Cursor, `$<tên-skill>` trên Codex CLI, hoặc nêu trực tiếp tên skill trong prompt).
+>
+> **Prompt tiếng Việt / ngôn ngữ khác:** Các model hiện đại vẫn nhận diện tốt yêu cầu bằng tiếng Việt khi ý định rõ ràng; riêng với các skill dễ diễn đạt theo nhiều cách như `handoff`, `resync`, hoặc `second-opinion`, nên kèm trực tiếp tên skill tiếng Anh trong câu (vd: *"dùng `second-opinion` phản biện lại plan này"*) hoặc dùng `/<tên-skill>` / `$<tên-skill>` để kích hoạt chắc chắn nhất.
 
 | Skill | Quota (Warm/Fresh) | Quota (Cold) | Cách gọi (ngôn ngữ tự nhiên) | Mục đích |
 | :--- | :---: | :---: | :--- | :--- |
