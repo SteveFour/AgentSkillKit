@@ -1,6 +1,6 @@
-# AgentSkillKits
+# AgentSkillKit
 
-This repository holds reusable, solo-local **Agent Skills** (`skills/<name>/SKILL.md`) and authoring standards designed for everyday workflows across workspaces.
+This repository holds reusable, cross-harness **Agent Skills** (`skills/<name>/SKILL.md`) and authoring standards designed for everyday workflows across workspaces.
 
 ## Rules for Working in This Repository
 

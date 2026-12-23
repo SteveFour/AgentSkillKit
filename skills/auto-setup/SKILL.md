@@ -62,7 +62,7 @@ After approval:
 * **Verification:** Exact smoke check run and its observed result.
 
 ### What Was Created / Changed
-* Environments, `.env` files, containers/volumes, or tracked file fixes (with clickable file links). Explicitly confirm whether `git status` remains clean or lists untracked setup files.
+* Environments, `.env` files, containers/volumes, or tracked file fixes (with file links or paths appropriate to the current UI). Explicitly confirm whether `git status` remains clean or lists untracked setup files.
 
 ### Pending User Inputs *(omit if none)*
 * Exact missing prerequisites or `.env` keys the user needs to supply before starting.

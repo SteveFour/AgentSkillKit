@@ -28,13 +28,13 @@ Package verified session state into a clean, agent-ready transfer file so a fres
 2. **Verify ground truth (read-only):**
    * If in a workspace, run a lightweight check (`git status -sb` / branch / HEAD if Git, or verify key files exist) so every file path, line range, and status claim in the handoff is accurate right now.
 3. **Write the handoff file** using the standardized packet structure below:
-   * **Antigravity (default):** Write to the current conversation's artifact directory as `<artifact-dir>/handoff-<short-slug>.md` (with `UserFacing: true`, `RequestFeedback: false`).
-   * **Non-Antigravity fallback:** Write to `$TMPDIR/agent-handoffs/handoff-<short-slug>.md` (or `%TEMP%/agent-handoffs/handoff-<short-slug>.md` on Windows).
+   * **Same-harness artifact/session directory (e.g., Antigravity):** Write to `<artifact-dir>/handoff-<short-slug>.md` (when running in Antigravity, set `UserFacing: true`, `RequestFeedback: false`).
+   * **Cross-harness or general fallback:** Write to `$TMPDIR/agent-handoffs/handoff-<short-slug>.md` (or `%TEMP%/agent-handoffs/handoff-<short-slug>.md` on Windows), or a user-specified path outside the git tree. Prefer this shared temp path whenever handing off **between different harnesses** (e.g., Claude Code ↔ Codex in T3 Code) so the receiving agent's sandbox can read it.
    * **Explicit inline override:** If the user explicitly asked for the handoff *"in chat"*, output it inside a 4-backtick ` ````markdown ` fence so nested code blocks copy cleanly.
 4. **Keep the current chat reply minimal (anti-bloat rule):**
    * Do **NOT** repeat or re-summarize the contents of the handoff file in the current chat.
    * Reply with ONLY:
-     1. A clickable link to the handoff file.
+     1. A link or path reference to the handoff file (formatted for the current UI).
      2. A 1–3 line ready-to-paste **Kickoff Prompt** for the new chat (pointing to the exact absolute path).
      3. *(Scoped Offload only)* One line confirming what was offloaded vs. what stays in this thread.
 
@@ -78,7 +78,7 @@ Package verified session state into a clean, agent-ready transfer file so a fres
 
 ## Current Chat Reply Format (File Mode)
 
-Handoff saved to [handoff-\<slug\>.md](file:///absolute/path/to/handoff-<slug>.md).
+Handoff saved to `<absolute/path/to/handoff-<slug>.md>` *(use a clickable link where the current UI supports it)*.
 *(If Scoped Offload:)* Offloaded `<sub-task>` — this thread stays focused on `<main topic>`.
 
 **Paste into the new chat:**

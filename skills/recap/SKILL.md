@@ -37,7 +37,7 @@ Produce a crisp, human-first catch-up brief so the user can regain full orientat
 
 ### Done & Decided
 * Concise bullets of concrete outputs, conclusions, and locked-in decisions.
-* Link to key modified or referenced files using clickable links (`[filename](file:///...)`) when applicable.
+* Reference key modified or discussed files using file links or `path:line` pointers appropriate to the current UI.
 
 ### Open Items & Blockers
 * Remaining tasks, unanswered questions, or known risks (ordered by priority).

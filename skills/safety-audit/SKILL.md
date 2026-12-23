@@ -42,7 +42,7 @@ Read [audit-checklist.md](./references/audit-checklist.md) and inspect applicabl
 * **Large-repo cap:** For very large repos, exhaustively inspect all manifests, scripts, configs, CI, and entry points, plus targeted searches across source; explicitly note any uninspected vendored code or lockfile depth in the report.
 
 ### 4. Deliver the Audit Report
-Use the standardized contract below, linking every finding with clickable paths (`[file](file:///path#L10-L20)`).
+Use the standardized contract below, citing every finding with exact file paths and line ranges (using clickable links where the current UI supports them).
 
 ## Output Format
 

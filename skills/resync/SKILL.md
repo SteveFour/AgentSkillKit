@@ -43,7 +43,7 @@ Discard stale mental models from earlier turns and realign the agent's understan
 * Branch / HEAD commit (or active working directory if non-Git) and clean/dirty summary.
 
 ### External Changes Detected
-* Grouped, concise summary of what changed outside the chat, with clickable file links (`[filename](file:///...)`).
+* Grouped, concise summary of what changed outside the chat, with file links or `path:line` pointers appropriate to the current UI.
 
 ### Assumptions & Plans Impacted
 * **Already done:** Items from the prior plan that are now satisfied.

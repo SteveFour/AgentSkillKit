@@ -81,31 +81,34 @@ description: >-
 
 ---
 
-## 4. Antigravity Platform Mechanics & Packaging
+## 4. Cross-Harness Portability & Packaging
 
-### Discovery & Precedence (Highest to Lowest)
-1. **Workspace Project**: `.agents/skills/*/SKILL.md` and `.agents/skills.json` (walks up from CWD to repo root).
-2. **Global Discovery**: `~/.gemini/config/` (applies across all workspaces on this machine).
-3. **Built-in Customizations**: Application-bundled skills.
+All skills follow the open `agentskills.io` `SKILL.md` format so the same directory works across **Antigravity**, **Claude Code**, **Codex CLI**, **Cursor**, **Gemini CLI**, and multi-agent managers like **T3 Code**.
+
+### Common Discovery Paths
+* **Shared project convention (Antigravity, Codex CLI, Cursor, Gemini CLI):** `.agents/skills/*/SKILL.md`
+* **Claude Code:** `.claude/skills/*/SKILL.md` (project) or `~/.claude/skills/` (global)
+* **Antigravity global config:** `~/.gemini/config/` (or explicit registration in `~/.gemini/config/skills.json`)
 
 ### Loose Skills vs. Plugins
-* **Loose skills + `~/.gemini/config/skills.json` (Current Solo Default):**
-  Register this repo's `skills/` directory once in `~/.gemini/config/skills.json`. Individual skills can be disabled/re-enabled on the fly using `"exclude"` or `"include_only"` without touching the repository:
+* **Loose skills (Default):** Keep each skill self-contained under `skills/<skill-name>/SKILL.md`. In Antigravity, register this repo's `skills/` directory once in `~/.gemini/config/skills.json` so individual skills can be toggled with `"exclude"` or `"include_only"` without touching the repository:
   ```json
   {
     "entries": [
       {
-        "path": "c:/Users/Admin/Portable Apps/Projects/AgentSkillKits/skills",
+        "path": "/path/to/AgentSkillKit/skills",
         "exclude": []
       }
     ]
   }
   ```
-* **Plugins (`plugin.json`):** Best later if bundling rules/hooks/MCP servers together or distributing to a team; toggles the entire bundle on/off as one unit.
+* **Plugins (`plugin.json`):** Best later if bundling rules/hooks/MCP servers together or distributing to a team as a single toggleable unit.
 
-### Useful Native Antigravity Primitives
-* **Artifact Directory (`<appDataDir>/brain/<conversation-id>/`):** Ideal for non-project working outputs like handoff files—keeps the project's `git status` clean and prevents bloating the active chat window.
-* **Subagents (`invoke_subagent` + `send_message`):** Enables true fresh-context review loops (`research` for read-only codebase-verified critique; `Model: "inherit"` by default with user-requested model overrides). Idle subagents retain debate history at zero cost and can resume via `send_message`.
+### Writing Harness-Portable Procedures (With Native Hints)
+Keep core procedures **capability-first** (describe *what* capability is needed) and add compact harness-specific hints/fallbacks only where primitives differ:
+* **Artifact / temp outputs (`handoff`):** Prefer the harness's artifact/session directory for same-harness transfers (e.g., Antigravity's `<appDataDir>/brain/<conversation-id>/`), and fall back to `$TMPDIR/agent-handoffs/` (or `%TEMP%/agent-handoffs/`) for cross-harness transfers so another agent's sandbox can read the file cleanly.
+* **Subagents (`second-opinion`):** Describe the read-only fresh-context reviewer contract generically, then map to native primitives (e.g., Antigravity `invoke_subagent` with `TypeName: "research"`, `Model: "inherit"` or a user-requested model/effort name, resumed via `send_message`; Claude Code read-only `Explore`/`Agent` subagent + `SendMessage`; or a copyable neutral brief fallback when subagents aren't available).
+* **File references:** Ask for file links or `path:line` pointers appropriate to the current UI rather than hardcoding `file:///` URIs that look noisy in terminal CLIs.
 
 ---
 
