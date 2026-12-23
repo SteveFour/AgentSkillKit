@@ -1,7 +1,6 @@
 # AgentSkillKit
 
-The default set of skills for general works.
-Made to standardize my own personal workflows.
+The default set of skills for general worksflows.
 
 ## Skill List
 
